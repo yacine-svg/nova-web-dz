@@ -1,3 +1,5 @@
+import type { CategoryId } from "@/config/site";
+
 type IconProps = { size?: number; className?: string };
 
 export function WhatsAppIcon({ size = 18, className }: IconProps) {
@@ -62,21 +64,58 @@ export function MenuIcon({ open, size = 18 }: IconProps & { open: boolean }) {
 export const LOGO_GLYPHS =
   "M298 326H412L603 617V326H717V796H603L412 506V796H298Z M824 165L846 283L963 305L846 326L824 445L802 326L683 305L802 283Z M932 408L940 448L980 456L940 464L932 505L924 464L883 456L924 448Z";
 
-/**
- * Round logo badge: logo gradient with the white N and sparkles.
- * `gradientId` must be unique on the page.
- */
-export function NovaLogo({ size = 40, gradientId, className }: IconProps & { gradientId: string }) {
+/** The Nova "N" alone, in the current text colour */
+export function NovaMark({ size = 32, className }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="229 70 820 820" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4F46E5" />
-          <stop offset="1" stopColor="#06B6D4" />
-        </linearGradient>
-      </defs>
-      <circle cx="639" cy="480" r="410" fill={`url(#${gradientId})`} />
-      <path d={LOGO_GLYPHS} fill="#fff" />
+    <svg width={size} height={size} viewBox="282 150 712 662" className={className} aria-hidden="true">
+      <path d={LOGO_GLYPHS} fill="currentColor" />
+    </svg>
+  );
+}
+
+const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+export function ArrowIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...line} strokeWidth={1.9}>
+      <path d="M4 12h16M14 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+const categoryPaths: Record<CategoryId, string> = {
+  web: "M3 5.5h18v13H3zM3 9.5h18M6 7.5h.01M8.5 7.5h.01",
+  app: "M7 2.8h10v18.4H7zM10.8 18.4h2.4",
+  "3d": "M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4zM4 7.4l8 4.6 8-4.6M12 12v9.2",
+  design: "M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.500l3.5 3.5",
+  pfe: "M2.5 9 12 4.5 21.5 9 12 13.500zM6.5 11v5c3 2.5 8 2.5 11 0v-5M21.5 9v5.5",
+};
+
+export function CategoryIcon({ id, size = 20, className }: IconProps & { id: CategoryId }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...line}>
+      <path d={categoryPaths[id]} />
+    </svg>
+  );
+}
+
+export function WindowIcon({ size = 24, className }: IconProps) {
+  return <CategoryIcon id="web" size={size} className={className} />;
+}
+
+export function TagIcon({ size = 24, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...line}>
+      <path d="M3.5 12.500V4h8.500l8.5 8.5-8.5 8.500zM8 8.500h.01" />
+    </svg>
+  );
+}
+
+export function ClockIcon({ size = 24, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...line}>
+      <circle cx="12" cy="12" r="8.8" />
+      <path d="M12 7v5.200l3.3 2" />
     </svg>
   );
 }

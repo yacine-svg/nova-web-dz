@@ -7,14 +7,14 @@ import { scrollToId } from "@/lib/scroll";
 import { useLiquidBlob } from "@/lib/useLiquidBlob";
 import { useSelection } from "./SelectionProvider";
 import { Fx } from "./Glass";
-import { MenuIcon, MoonIcon, NovaLogo, SunIcon } from "./Icons";
+import { ArrowIcon, MenuIcon, MoonIcon, NovaMark, SunIcon } from "./Icons";
 import { useTheme } from "@/lib/theme";
 
 export default function Navbar() {
   const { selected, openSheet } = useSelection();
   const count = selected.length;
 
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>("top");
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -24,7 +24,7 @@ export default function Navbar() {
   const countRef = useRef<HTMLSpanElement>(null);
   const firstRender = useRef(true);
 
-  const moveBlob = useLiquidBlob(linksRef, blobRef, active);
+  useLiquidBlob(linksRef, blobRef, active);
   const { theme, toggle: toggleTheme } = useTheme();
   const themeLabel = theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre";
 
@@ -38,7 +38,7 @@ export default function Navbar() {
       (entries) => {
         entries.forEach((e) => visible.set(e.target.id, e.isIntersecting));
         const current = navLinks.find((l) => visible.get(l.id));
-        setActive(current ? current.id : null);
+        if (current) setActive(current.id);
       },
       { rootMargin: "-40% 0px -55% 0px" },
     );
@@ -46,7 +46,7 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  // Compact bubble once the page moves
+  // The bar gets a background once the page moves
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
@@ -61,22 +61,22 @@ export default function Navbar() {
       return;
     }
     if (countRef.current && count > 0) {
-      gsap.fromTo(countRef.current, { scale: 0.3 }, { scale: 1, duration: 0.8, ease: "elastic.out(1, 0.4)" });
+      gsap.fromTo(countRef.current, { scale: 0.6 }, { scale: 1, duration: 0.3, ease: "back.out(2)" });
     }
   }, [count]);
 
-  // Mobile menu bubble: grows out of the button, no opacity fade (keeps the glass blur alive)
+  // Phone menu
   useEffect(() => {
     const sheet = sheetRef.current;
     if (!sheet) return;
     if (menuOpen) {
       gsap.set(sheet, { display: "flex" });
-      gsap.fromTo(sheet, { scale: 0.2, y: -16 }, { scale: 1, y: 0, duration: 0.75, ease: "elastic.out(1, 0.7)" });
+      gsap.fromTo(sheet, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" });
     } else {
       gsap.to(sheet, {
-        scale: 0.2,
-        y: -16,
-        duration: 0.25,
+        opacity: 0,
+        y: -10,
+        duration: 0.16,
         ease: "power2.in",
         onComplete: () => {
           // display:none, not visibility: a hidden element with an SVG filter still paints in Chromium
@@ -107,21 +107,20 @@ export default function Navbar() {
 
   return (
     <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
-      <div className="nav__bar glass">
+      <a className="skip" href="#services">
+        Aller aux services
+      </a>
+      <div className="nav__bar">
         <Fx />
         <a href="#top" className="nav__brand" onClick={go("top")} aria-label="Nova Web Dz, retour en haut">
-          <span className="nav__logo glass">
-            <Fx />
-            <NovaLogo gradientId="nova-logo-nav" className="nav__logo-mark" />
-          </span>
+          <NovaMark size={34} />
           <span className="nav__name">Nova Web Dz</span>
         </a>
 
-        <nav aria-label="Navigation principale">
-          <div className="nav__links" ref={linksRef} onPointerLeave={() => moveBlob(active)}>
-            <span className="nav__blob glass glass--lens" ref={blobRef} aria-hidden="true">
-              <Fx />
-            </span>
+        <nav aria-label="Navigation principale" className="nav__pill glass">
+          <Fx />
+          <div className="nav__links" ref={linksRef}>
+            <span className="nav__blob" ref={blobRef} aria-hidden="true" />
             {navLinks.map((l) => (
               <a
                 key={l.id}
@@ -129,9 +128,6 @@ export default function Navbar() {
                 data-key={l.id}
                 className={`nav__link ${active === l.id ? "is-active" : ""}`}
                 aria-current={active === l.id ? "true" : undefined}
-                onPointerEnter={() => moveBlob(l.id)}
-                onFocus={() => moveBlob(l.id)}
-                onBlur={() => moveBlob(active)}
                 onClick={go(l.id)}
               >
                 {l.label}
@@ -140,37 +136,43 @@ export default function Navbar() {
           </div>
         </nav>
 
-        <button type="button" className="nav__cta" onClick={onCta}>
-          <span className="nav__cta-label">{count > 0 ? "Ma demande" : "Demander un devis"}</span>
-          <span className="nav__cta-short">Devis</span>
-          {count > 0 && (
-            <span className="nav__count" ref={countRef} aria-label={`${count} service${count > 1 ? "s" : ""} sélectionné${count > 1 ? "s" : ""}`}>
-              {count}
-            </span>
-          )}
-        </button>
+        <div className="nav__end">
+          <button
+            type="button"
+            className="nav__round nav__theme glass"
+            aria-label={theme ? themeLabel : "Changer de thème"}
+            onClick={(e) => toggleTheme(e)}
+          >
+            <Fx />
+            {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+          </button>
 
-        <button
-          type="button"
-          className="nav__round nav__theme glass"
-          aria-label={theme ? themeLabel : "Changer de thème"}
-          onClick={(e) => toggleTheme(e)}
-        >
-          <Fx />
-          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-        </button>
+          <button type="button" className="btn btn--primary btn--arrow nav__cta" onClick={onCta}>
+            <span className="nav__cta-label">{count > 0 ? "Ma demande" : "Demander un devis"}</span>
+            <span className="nav__cta-short">Devis</span>
+            {count > 0 ? (
+              <span className="btn__disc num" ref={countRef} aria-label={`${count} service${count > 1 ? "s" : ""} sélectionné${count > 1 ? "s" : ""}`}>
+                {count}
+              </span>
+            ) : (
+              <span className="btn__disc" aria-hidden="true">
+                <ArrowIcon />
+              </span>
+            )}
+          </button>
 
-        <button
-          type="button"
-          className="nav__round nav__menu glass"
-          aria-expanded={menuOpen}
-          aria-controls="menu-mobile"
-          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          <Fx />
-          <MenuIcon open={menuOpen} />
-        </button>
+          <button
+            type="button"
+            className="nav__round nav__menu glass"
+            aria-expanded={menuOpen}
+            aria-controls="menu-mobile"
+            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <Fx />
+            <MenuIcon open={menuOpen} />
+          </button>
+        </div>
       </div>
 
       <div id="menu-mobile" className="nav__sheet glass" ref={sheetRef} aria-hidden={!menuOpen}>
@@ -180,15 +182,6 @@ export default function Navbar() {
             {l.label}
           </a>
         ))}
-        <button
-          type="button"
-          className="nav__sheet-link nav__sheet-theme"
-          onClick={(e) => toggleTheme(e)}
-          tabIndex={menuOpen ? 0 : -1}
-        >
-          {theme === "dark" ? "Mode clair" : "Mode sombre"}
-          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-        </button>
       </div>
     </header>
   );

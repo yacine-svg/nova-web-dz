@@ -1,14 +1,6 @@
 /**
- * Liquid glass building block.
- *
- * Any element with the `glass` class becomes a glass surface:
- *  - `.glass__fx`  (this span)  blurs + saturates what's behind, and in Chromium
- *                               bends it with an SVG displacement filter (refraction)
- *  - `::before`                 tint and top gloss
- *  - `::after`                  specular rim light
- *
- * Put <Fx /> as the first child of any element that has the `glass` class.
- * Add `glass--edge` (edge refraction) or `glass--lens` (magnifying lens) to refract.
+ * Frosted panel. Any element with the `glass` class and <Fx /> as its first child gets a blurred, tinted background.
+ * The blur sits on its own layer so panels can be nested. The tint is solid enough to keep text readable over the photo.
  */
 export function Fx() {
   return <span className="glass__fx" aria-hidden="true" />;

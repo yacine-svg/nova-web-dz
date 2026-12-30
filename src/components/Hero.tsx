@@ -1,105 +1,144 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { offers } from "@/config/site";
-import { scrollToId, prefersReducedMotion } from "@/lib/scroll";
+import { useState } from "react";
+import Image from "next/image";
+import dusk from "../../public/hero/villa-dusk.webp";
+import night from "../../public/hero/villa-night.webp";
+import { demos, rail, services, site, type CategoryId } from "@/config/site";
+import { formatDA } from "@/lib/pricing";
+import { scrollToId } from "@/lib/scroll";
+import { whatsappLink } from "@/lib/whatsapp";
 import { useSelection } from "./SelectionProvider";
 import { Fx } from "./Glass";
+import { ArrowIcon, ArrowUpRightIcon, CategoryIcon, ClockIcon, TagIcon, WhatsAppIcon, WindowIcon } from "./Icons";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const lines = ["Choisissez.", "Voyez le prix.", "Écrivez-nous."];
+const cheapest = Math.min(...services.flatMap((s) => (s.price === null ? [] : [s.price])));
+const vitrine = services.find((s) => s.id === "vitrine");
 
 export default function Hero() {
-  const root = useRef<HTMLElement>(null);
   const { setFilter } = useSelection();
+  const [slide, setSlide] = useState(0);
+  const demo = demos[slide];
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el || prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      // In: lines rise out of their masks, then the rest lands
-      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-      tl.from(".hero__line-inner", { yPercent: 118, rotation: 4, duration: 1.2, stagger: 0.11 })
-        .from(".hero__lead", { y: 40, opacity: 0, duration: 1 }, 0.55)
-        // wrappers, not the buttons: the buttons have a CSS hover transition on transform that would fight GSAP
-        .from(".hero__actions .pop", { scale: 0.5, y: 30, duration: 1.2, stagger: 0.1, ease: "elastic.out(1, 0.6)" }, 0.7)
-        .from(".hero__offers > li", { scale: 0.4, y: 40, duration: 1.2, stagger: 0.09, ease: "elastic.out(1, 0.65)" }, 0.8);
-
-      // Out: the three lines slide apart and the rest drifts up as you scroll away
-      const out = gsap.timeline({
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom 15%", scrub: 0.7 },
-        defaults: { ease: "none" },
-      });
-      // Exit tweens target the wrappers, entrance tweens the inner pieces, so the two never fight
-      out
-        .to(".hero__line--1", { xPercent: -22, opacity: 0 }, 0)
-        .to(".hero__line--2", { xPercent: 18, opacity: 0 }, 0)
-        .to(".hero__line--3", { xPercent: -14, opacity: 0 }, 0)
-        .to(".hero__title", { scale: 0.9, transformOrigin: "50% 0%" }, 0)
-        .to(".hero__lead-wrap", { y: -70, opacity: 0 }, 0)
-        // glass pieces move and shrink, they don't fade (fading switches off their blur)
-        .to(".hero__actions", { y: -90, scale: 0.88, transformOrigin: "100% 100%" }, 0)
-        .to(".hero__offers", { y: -130, scale: 0.9, transformOrigin: "0% 100%" }, 0);
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
-
-  const pick = (category: (typeof offers)[number]["category"]) => {
+  const pick = (category: CategoryId) => {
     setFilter(category);
     scrollToId("services");
   };
+  const step = (by: number) => setSlide((i) => (i + by + demos.length) % demos.length);
 
   return (
-    <section id="top" className="hero" ref={root}>
-      <div className="wrap hero__inner">
-        <h1 className="hero__title" aria-label="Choisissez. Voyez le prix. Écrivez-nous.">
-          {lines.map((line, i) => (
-            <span key={line} className={`hero__line hero__line--${i + 1}`} aria-hidden="true">
-              <span className="hero__line-inner">{line}</span>
-            </span>
-          ))}
-        </h1>
-
-        <div className="hero__foot">
-          <div className="hero__lead-wrap">
-            <p className="hero__lead">
-            Sites web et systèmes sur mesure, logos, présentations, montage vidéo et mise en page de rapports PFE, pour
-            les entreprises et les étudiants en Algérie. Composez votre demande&nbsp;: le tarif s&apos;affiche en dinars,
-            et la suite se règle sur WhatsApp.
-            </p>
-          </div>
-          <div className="hero__actions">
-            <span className="pop">
-              <button type="button" className="btn btn--primary" onClick={() => scrollToId("services")}>
-                Composer mon projet
-              </button>
-            </span>
-            <span className="pop">
-              <button type="button" className="btn btn--glass glass" onClick={() => scrollToId("exemples")}>
-                <Fx />
-                Voir des exemples
-              </button>
-            </span>
-          </div>
-          <ul className="hero__offers" aria-label="Ce que fait Nova Web Dz">
-            {offers.map((o) => (
-              <li key={o.category}>
-                <button type="button" className="offer glass" onClick={() => pick(o.category)}>
-                  <Fx />
-                  <span className="offer__emoji" aria-hidden="true">
-                    {o.emoji}
-                  </span>
-                  {o.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+    <section id="top" className="hero">
+      <div className="hero__frame">
+        {/* Same villa at sunset and at night: the theme button switches the lights on */}
+        <div className="hero__scene" aria-hidden="true">
+          <Image className="hero__img hero__img--dusk" src={dusk} alt="" fill priority sizes="(max-width: 760px) 190vw, 100vw" />
+          <Image className="hero__img hero__img--night" src={night} alt="" fill sizes="(max-width: 760px) 190vw, 100vw" />
         </div>
+
+        <nav className="rail glass" aria-label="Raccourcis vers les services">
+          <Fx />
+          {rail.map((r) => (
+            <button key={r.id} type="button" className="rail__item" onClick={() => pick(r.id)}>
+              <span className="rail__icon">
+                <CategoryIcon id={r.id} />
+              </span>
+              {r.label}
+            </button>
+          ))}
+          <a className="rail__item rail__item--wa" href={whatsappLink(site.whatsapp)} target="_blank" rel="noopener noreferrer">
+            <span className="rail__icon">
+              <WhatsAppIcon size={20} />
+            </span>
+            WhatsApp
+          </a>
+        </nav>
+
+        <div className="hero__copy">
+          <h1 className="hero__title">
+            <span className="hero__line">Votre projet</span> <span className="hero__line">
+              prend <em>forme</em>
+            </span>
+          </h1>
+          <p className="hero__lead">
+            Sites web, applications, vidéos et visuels 3D pour les entreprises, les architectes et les étudiants en
+            Algérie.
+          </p>
+          <div className="hero__actions">
+            <button type="button" className="btn btn--primary btn--arrow" onClick={() => scrollToId("services")}>
+              Composer mon projet
+              <span className="btn__disc" aria-hidden="true">
+                <ArrowIcon />
+              </span>
+            </button>
+            <button type="button" className="btn btn--frost glass" onClick={() => scrollToId("exemples")}>
+              <Fx />
+              Voir des exemples
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="hero__cards">
+        <article className="feature glass" aria-label="Sites de démonstration">
+          <Fx />
+          <div className="feature__shot">
+            <Image key={demo.image} src={demo.image} alt={`Page d'accueil du site ${demo.name}`} fill sizes="(max-width: 760px) 90vw, 260px" />
+          </div>
+          <div className="feature__body">
+            <div aria-live="polite" aria-atomic="true">
+              <h2 className="feature__name">{demo.name}</h2>
+              <p className="feature__label">{demo.label}, site de démonstration</p>
+            </div>
+            <a className="link" href={demo.url} target="_blank" rel="noopener noreferrer">
+              Ouvrir le site
+              <ArrowUpRightIcon />
+              <span className="sr-only"> {demo.name} (nouvel onglet)</span>
+            </a>
+            <div className="feature__nav">
+              <span className="feature__count num">
+                {slide + 1} / {demos.length}
+              </span>
+              <button type="button" className="disc disc--soft" aria-label="Site précédent" onClick={() => step(-1)}>
+                <ArrowIcon className="flip" />
+              </button>
+              <button type="button" className="disc" aria-label="Site suivant" onClick={() => step(1)}>
+                <ArrowIcon />
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <dl className="facts glass">
+          <Fx />
+          <div className="facts__item">
+            <WindowIcon />
+            <dt>sites en démonstration</dt>
+            <dd>{demos.length}</dd>
+          </div>
+          <div className="facts__item">
+            <TagIcon />
+            <dt>premier tarif</dt>
+            <dd className="num">{formatDA(cheapest)}</dd>
+          </div>
+          {vitrine && (
+            <div className="facts__item">
+              <ClockIcon />
+              <dt>pour un site vitrine</dt>
+              <dd>{vitrine.delay}</dd>
+            </div>
+          )}
+        </dl>
+
+        <button type="button" className="pitch" onClick={() => scrollToId("visuels-3d")}>
+          <span className="pitch__top">
+            <CategoryIcon id="3d" size={26} />
+            <span className="disc disc--light" aria-hidden="true">
+              <ArrowUpRightIcon />
+            </span>
+          </span>
+          <span className="pitch__title">Architecte ou promoteur&nbsp;?</span>
+          <span className="pitch__text">Montrez le bâtiment avant le chantier, en images 3D.</span>
+        </button>
       </div>
     </section>
   );

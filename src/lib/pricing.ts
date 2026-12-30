@@ -9,6 +9,12 @@ export function formatDAPlain(n: number): string {
   return formatDA(n).replace(/[  ]/g, " ");
 }
 
+/** "25 000 DA", "dès 85 000 DA" or "Sur devis" */
+export function priceLabel(s: Service): string {
+  if (s.price === null) return "Sur devis";
+  return `${s.from ? "dès " : ""}${formatDA(s.price)}`;
+}
+
 export type Totals = {
   items: Service[];
   addonItems: Addon[];
@@ -16,6 +22,10 @@ export type Totals = {
   oneTime: number;
   monthly: number;
   hasFrom: boolean;
+  /** at least one selected service has no fixed price */
+  hasQuote: boolean;
+  /** nothing selected has a fixed price: show "Sur devis" instead of 0 DA */
+  quoteOnly: boolean;
 };
 
 export function computeTotals(selectedIds: string[], addonIds: string[]): Totals {
@@ -24,7 +34,7 @@ export function computeTotals(selectedIds: string[], addonIds: string[]): Totals
   const addonItems = addonsAvailable ? addons.filter((a) => addonIds.includes(a.id)) : [];
 
   const oneTime =
-    items.reduce((sum, s) => sum + s.price, 0) +
+    items.reduce((sum, s) => sum + (s.price ?? 0), 0) +
     addonItems.filter((a) => !a.monthly).reduce((sum, a) => sum + a.price, 0);
   const monthly = addonItems.filter((a) => a.monthly).reduce((sum, a) => sum + a.price, 0);
 
@@ -35,5 +45,14 @@ export function computeTotals(selectedIds: string[], addonIds: string[]): Totals
     oneTime,
     monthly,
     hasFrom: items.some((s) => s.from),
+    hasQuote: items.some((s) => s.price === null),
+    quoteOnly: items.length > 0 && items.every((s) => s.price === null),
   };
+}
+
+/** Text above a total */
+export function totalLabel(t: Totals): string {
+  if (t.quoteOnly) return "Prix";
+  if (t.hasQuote) return "Total, hors services sur devis";
+  return t.hasFrom ? "Total, à partir de" : "Total estimé";
 }

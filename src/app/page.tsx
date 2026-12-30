@@ -2,6 +2,7 @@ import { SelectionProvider } from "@/components/SelectionProvider";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
+import Visuals3D from "@/components/Visuals3D";
 import Steps from "@/components/Steps";
 import Examples from "@/components/Examples";
 import Faq from "@/components/Faq";
@@ -16,8 +17,9 @@ export default function Home() {
       <main>
         <Hero />
         <Services />
-        <Steps />
         <Examples />
+        <Visuals3D />
+        <Steps />
         <Faq />
       </main>
       <Footer />

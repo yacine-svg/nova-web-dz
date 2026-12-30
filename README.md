@@ -3,7 +3,7 @@
 Order site for Nova Web Dz. Clients pick what they want (site, app, logo, video…), see the price in DA,
 fill in their name and phone number, and WhatsApp opens with the full request already written.
 
-Stack: Next.js 16 (App Router) + TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis smooth scroll.
+Stack: Next.js 16 (App Router) + TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis smooth scroll. Fonts: Marcellus and Figtree, stored in `src/fonts` (SIL Open Font License).
 
 ## Run it
 
@@ -29,18 +29,21 @@ Deploy as usual: push to GitHub, import the repo on Vercel.
 
 | Part | File |
 | --- | --- |
-| Content and prices | `src/config/site.ts` |
-| Liquid glass styles (all CSS) | `src/app/globals.css` |
-| Refraction filters (Chromium) | `src/components/LiquidFilters.tsx` |
-| Floating pill navbar + sliding droplet | `src/components/Navbar.tsx`, `src/lib/useLiquidBlob.ts` |
+| Content, prices, demo sites | `src/config/site.ts` |
+| Colours, type, all styles | `src/app/globals.css` (tokens at the top) |
+| Framed hero, service rail, demo carousel | `src/components/Hero.tsx` |
+| White model / final image slider | `src/components/Visuals3D.tsx` |
+| Navbar and sliding pill | `src/components/Navbar.tsx`, `src/lib/useLiquidBlob.ts` |
 | Service picker, totals, options | `src/components/Services.tsx`, `src/components/Addons.tsx` |
 | Form + WhatsApp message | `src/components/OrderSheet.tsx`, `src/lib/whatsapp.ts` |
-| Lenis + GSAP ticker | `src/components/SmoothScroll.tsx` |
+| Scroll animation (one, plays once) | `src/components/ScrollFX.tsx` |
 
-**Liquid glass**: any element with the `glass` class and an `<Fx />` (or `<span class="glass__fx">`) as its first child
-becomes glass. Add `glass--edge` to bend the background at the rim, or `glass--lens` to magnify it.
-In Chrome/Edge the background is truly refracted with an SVG displacement filter; Safari and Firefox show frosted glass
-with the same rim lights.
+**The villa** is an original Blender scene: `render/villa.py` builds and renders it (sunset, night) and
+`render/villa_clay.py` renders the white model. Run with `pip install bpy`, then
+`python3 villa.py dusk 2240 36 dusk.png`. Light mode shows the sunset, dark mode shows the night.
 
-Tip: don't fade glass elements with `opacity` in animations. While opacity is below 1 the blur behind them switches
-off. Animate scale or position instead (that's what the menu, the sheet and the drops do).
+**Service without a price**: set `price: null` in `site.ts`. The site shows "Sur devis", leaves it out of the total
+and writes "sur devis" in the WhatsApp message.
+
+**Design rules** (checked with the UI UX Pro Max skill): text contrast at least 4.5:1 in both themes, SVG icons
+with labels and no emoji, no auto-sliding carousel, visible keyboard focus, reduced motion respected.

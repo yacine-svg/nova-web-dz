@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, type RefObject } from "react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "./scroll";
 
 /**
- * A glass "droplet" that slides between items with a jelly stretch.
+ * The dark pill that slides to the active item (navbar, service filters).
  * Items inside the container need a `data-key` attribute.
  */
 export function useLiquidBlob(
@@ -30,12 +31,7 @@ export function useLiquidBlob(
         return;
       }
 
-      const wasHidden = blob.offsetWidth < 2 || Number(gsap.getProperty(blob, "scaleY")) < 0.1;
-      if (wasHidden) gsap.set(blob, { ...box });
-
-      gsap.to(blob, { ...box, scaleX: 1, duration: 0.8, ease: "elastic.out(1, 0.62)", overwrite: "auto" });
-      // squash and stretch while it travels
-      gsap.fromTo(blob, { scaleY: wasHidden ? 0 : 0.78 }, { scaleY: 1, duration: 0.75, ease: "elastic.out(1.1, 0.38)" });
+      gsap.to(blob, { ...box, scaleX: 1, scaleY: 1, duration: prefersReducedMotion() ? 0 : 0.4, ease: "power3.out", overwrite: true });
     },
     [containerRef, blobRef],
   );

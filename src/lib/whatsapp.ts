@@ -32,7 +32,7 @@ export function buildMessage(totals: Totals, contact: Contact): string {
   lines.push("");
 
   for (const s of totals.items) {
-    lines.push(`• ${s.name} : ${s.from ? "à partir de " : ""}${formatDAPlain(s.price)}`);
+    lines.push(`• ${s.name} : ${s.price === null ? "sur devis" : `${s.from ? "à partir de " : ""}${formatDAPlain(s.price)}`}`);
   }
   if (totals.addonItems.length) {
     lines.push("");
@@ -43,7 +43,12 @@ export function buildMessage(totals: Totals, contact: Contact): string {
   }
 
   lines.push("");
-  lines.push(`Total estimé : ${totals.hasFrom ? "à partir de " : ""}${formatDAPlain(totals.oneTime)}`);
+  if (totals.quoteOnly) lines.push("Prix : sur devis");
+  else {
+    lines.push(
+      `Total estimé : ${totals.hasFrom ? "à partir de " : ""}${formatDAPlain(totals.oneTime)}${totals.hasQuote ? " (hors services sur devis)" : ""}`,
+    );
+  }
   if (totals.monthly > 0) lines.push(`Puis ${formatDAPlain(totals.monthly)} / mois`);
 
   lines.push("");
@@ -52,7 +57,7 @@ export function buildMessage(totals: Totals, contact: Contact): string {
   if (contact.wilaya?.trim()) lines.push(`Wilaya : ${contact.wilaya.trim()}`);
   if (contact.note?.trim()) {
     lines.push("");
-    lines.push(`Mon activité : ${contact.note.trim()}`);
+    lines.push(`Mon projet : ${contact.note.trim()}`);
   }
 
   return lines.join("\n");

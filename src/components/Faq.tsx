@@ -1,18 +1,17 @@
 import { faq, site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { PlusIcon, WhatsAppIcon } from "./Icons";
-import SplitTitle from "./SplitTitle";
 
 export default function Faq() {
   return (
     <section id="faq" className="section faq">
       <div className="wrap faq__layout">
         <div className="section__head faq__head">
-          <SplitTitle className="section__title" text="Questions fréquentes" />
-          <p className="section__lead" data-fx="fade">
+          <h2 className="section__title">Questions fréquentes</h2>
+          <p className="section__lead">
             Une autre question avant de choisir&nbsp;? Posez-la directement.
           </p>
-          <div className="faq__cta" data-fx="fade" data-fx-delay="0.1">
+          <div className="faq__cta">
             <a className="btn btn--whatsapp" href={whatsappLink(site.whatsapp)} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon />
               Écrire sur WhatsApp
@@ -21,8 +20,7 @@ export default function Faq() {
         </div>
         <div className="faq__list">
           {faq.map((item) => (
-            <details key={item.q} className="faq__item glass">
-              <span className="glass__fx" aria-hidden="true" />
+            <details key={item.q} className="faq__item">
               <summary>
                 <span>{item.q}</span>
                 <span className="faq__icon" aria-hidden="true">

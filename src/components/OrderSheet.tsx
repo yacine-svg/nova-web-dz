@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import { site } from "@/config/site";
-import { formatDA } from "@/lib/pricing";
+import { formatDA, priceLabel, totalLabel } from "@/lib/pricing";
 import { buildMessage, normalizePhone, whatsappLink } from "@/lib/whatsapp";
 import { getLenis, prefersReducedMotion } from "@/lib/scroll";
 import { useSelection } from "./SelectionProvider";
@@ -49,8 +49,8 @@ export default function OrderSheet() {
     // panel moves and scales only: fading it would switch off its backdrop blur mid-animation
     gsap.fromTo(
       panelRef.current,
-      { y: 60, scale: 0.94 },
-      { y: 0, scale: 1, duration: reduce ? 0 : 0.8, ease: "elastic.out(1, 0.8)" },
+      { y: 32, scale: 0.98 },
+      { y: 0, scale: 1, duration: reduce ? 0 : 0.45, ease: "power3.out" },
     );
     const t = window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 60);
     return () => window.clearTimeout(t);
@@ -123,7 +123,7 @@ export default function OrderSheet() {
     <div className="sheet" role="presentation">
       <div className="sheet__overlay" ref={overlayRef} onClick={closeSheet} />
       <div
-        className="sheet__panel glass glass--edge"
+        className="sheet__panel glass"
         ref={panelRef}
         role="dialog"
         aria-modal="true"
@@ -164,8 +164,7 @@ export default function OrderSheet() {
                     <li key={s.id}>
                       <span>{s.name}</span>
                       <span className="num">
-                        {s.from ? "dès " : ""}
-                        {formatDA(s.price)}
+                        {priceLabel(s)}
                       </span>
                     </li>
                   ))}
@@ -180,8 +179,8 @@ export default function OrderSheet() {
                   ))}
                 </ul>
                 <div className="recap__total">
-                  <span>{totals.hasFrom ? "Total, à partir de" : "Total estimé"}</span>
-                  <strong className="num">{formatDA(totals.oneTime)}</strong>
+                  <span>{totalLabel(totals)}</span>
+                  <strong className="num">{totals.quoteOnly ? "Sur devis" : formatDA(totals.oneTime)}</strong>
                 </div>
               </div>
 
@@ -202,7 +201,7 @@ export default function OrderSheet() {
                     aria-describedby={errors.name ? "f-name-err" : undefined}
                   />
                   {errors.name && (
-                    <span id="f-name-err" className="field__error">
+                    <span id="f-name-err" className="field__error" role="alert">
                       {errors.name}
                     </span>
                   )}
@@ -223,7 +222,7 @@ export default function OrderSheet() {
                     aria-describedby={errors.phone ? "f-phone-err" : undefined}
                   />
                   {errors.phone && (
-                    <span id="f-phone-err" className="field__error">
+                    <span id="f-phone-err" className="field__error" role="alert">
                       {errors.phone}
                     </span>
                   )}
@@ -245,12 +244,12 @@ export default function OrderSheet() {
 
                 <div className="field">
                   <label htmlFor="f-note">
-                    Votre activité <span className="field__opt">facultatif</span>
+                    Votre projet <span className="field__opt">facultatif</span>
                   </label>
                   <textarea
                     id="f-note"
                     rows={2}
-                    placeholder="Ex. Salon de coiffure à Alger, je veux montrer mes prix"
+                    placeholder="Ex. Salon de coiffure à Alger, ou villa R+1 à Constantine"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                   />

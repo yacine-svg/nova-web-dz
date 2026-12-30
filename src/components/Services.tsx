@@ -4,7 +4,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { categories, services } from "@/config/site";
-import { formatDA } from "@/lib/pricing";
+import { formatDA, priceLabel, totalLabel } from "@/lib/pricing";
 import { useLiquidBlob } from "@/lib/useLiquidBlob";
 import { prefersReducedMotion } from "@/lib/scroll";
 import { useSelection } from "./SelectionProvider";
@@ -12,7 +12,6 @@ import { Fx } from "./Glass";
 import { CheckIcon, CloseIcon, PlusIcon } from "./Icons";
 import AnimatedNumber from "./AnimatedNumber";
 import Addons from "./Addons";
-import SplitTitle from "./SplitTitle";
 
 export default function Services() {
   const { selected, toggleService, removeService, totals, openSheet, filter, setFilter } = useSelection();
@@ -36,8 +35,8 @@ export default function Services() {
     const shown = tilesRef.current.querySelectorAll(".tile:not([hidden])");
     gsap.fromTo(
       shown,
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, scale: 1, duration: 0.5, stagger: 0.05, ease: "power3.out", overwrite: true },
+      { y: 12, opacity: 0 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.3, stagger: 0.03, ease: "power3.out", overwrite: true },
     );
   }, [filter]);
 
@@ -45,9 +44,8 @@ export default function Services() {
     toggleService(id);
     if (prefersReducedMotion()) return;
     const tile = e.currentTarget;
-    gsap.fromTo(tile, { scale: 0.975 }, { scale: 1, duration: 0.45, ease: "back.out(2)" });
     const check = tile.querySelector(".tile__check");
-    if (check) gsap.fromTo(check, { scale: 0.4, rotation: -45 }, { scale: 1, rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" });
+    if (check) gsap.fromTo(check, { scale: 0.6 }, { scale: 1, duration: 0.3, ease: "back.out(2)" });
   };
 
   return (
@@ -55,19 +53,16 @@ export default function Services() {
       <div className="wrap">
         <div className="section__head services__head">
           <div>
-            <SplitTitle className="section__title" text="Composez votre projet" />
-            <p className="section__lead" data-fx="fade">
+            <h2 className="section__title">Composez votre projet</h2>
+            <p className="section__lead">
               Touchez un ou plusieurs services pour les ajouter. Les prix sont des tarifs de départ en dinars&nbsp;; le
-              prix final est confirmé avec vous sur WhatsApp.
+              prix final, ou le devis, est confirmé avec vous sur WhatsApp.
             </p>
           </div>
 
-          <div className="seg glass" role="group" aria-label="Filtrer les services">
-            <Fx />
+          <div className="seg" role="group" aria-label="Filtrer les services">
             <div className="seg__inner" ref={segRef}>
-              <span className="seg__blob glass glass--lens" ref={segBlobRef} aria-hidden="true">
-                <Fx />
-              </span>
+              <span className="seg__blob" ref={segBlobRef} aria-hidden="true" />
               {categories.map((c) => (
                 <button
                   key={c.id}
@@ -95,11 +90,10 @@ export default function Services() {
                   key={s.id}
                   type="button"
                   hidden={!shown}
-                  className={`tile glass tile--${s.size} ${on ? "is-on" : ""}`}
+                  className={`tile ${on ? "is-on" : ""}`}
                   aria-pressed={on}
                   onClick={onTile(s.id)}
                 >
-                  <Fx />
                   <span className="tile__top">
                     <span className="tile__name">{s.name}</span>
                     <span className="tile__check" aria-hidden="true">
@@ -117,7 +111,7 @@ export default function Services() {
                   <span className="tile__foot">
                     <span className="tile__price">
                       {s.from && <small>à partir de</small>}
-                      <span className="num">{formatDA(s.price)}</span>
+                      <span className="num">{s.price === null ? "Sur devis" : formatDA(s.price)}</span>
                     </span>
                     <span className="tile__delay">Délai&nbsp;: {s.delay}</span>
                   </span>
@@ -126,20 +120,18 @@ export default function Services() {
             })}
           </div>
 
-          <aside className="summary glass" aria-label="Votre sélection">
-            <Fx />
+          <aside className="summary" aria-label="Votre sélection">
             <h3 className="summary__title">Votre sélection</h3>
             <div aria-live="polite">
               {count === 0 ? (
-                <p className="summary__empty">Rien pour l&apos;instant. Touchez un service à gauche pour l&apos;ajouter.</p>
+                <p className="summary__empty">Rien pour l&apos;instant. Touchez un service pour l&apos;ajouter.</p>
               ) : (
                 <ul className="summary__list">
                   {totals.items.map((s) => (
                     <li key={s.id} className="summary__item">
                       <span className="summary__name">{s.name}</span>
                       <span className="summary__price num">
-                        {s.from ? "dès " : ""}
-                        {formatDA(s.price)}
+                        {priceLabel(s)}
                       </span>
                       <button
                         type="button"
@@ -158,9 +150,9 @@ export default function Services() {
             <Addons />
 
             <div className="summary__total">
-              <span className="summary__total-label">{totals.hasFrom ? "Total, à partir de" : "Total estimé"}</span>
+              <span className="summary__total-label">{totalLabel(totals)}</span>
               <strong className="summary__total-value">
-                <AnimatedNumber value={totals.oneTime} />
+                {totals.quoteOnly ? "Sur devis" : <AnimatedNumber value={totals.oneTime} />}
               </strong>
               {totals.monthly > 0 && <span className="summary__monthly">puis {formatDA(totals.monthly)} / mois</span>}
             </div>
@@ -181,8 +173,14 @@ export default function Services() {
               {count} service{count > 1 ? "s" : ""}
             </span>
             <strong className="mbar__total">
-              {totals.hasFrom ? "dès " : ""}
-              <AnimatedNumber value={totals.oneTime} />
+              {totals.quoteOnly ? (
+                "Sur devis"
+              ) : (
+                <>
+                  {totals.hasFrom ? "dès " : ""}
+                  <AnimatedNumber value={totals.oneTime} />
+                </>
+              )}
             </strong>
           </span>
           <button type="button" className="btn btn--primary btn--sm" onClick={openSheet} tabIndex={count > 0 ? 0 : -1}>

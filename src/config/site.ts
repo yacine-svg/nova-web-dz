@@ -11,20 +11,24 @@ export const site = {
   instagramHandle: "@nova_webdz",
 };
 
-export type CategoryId = "web" | "design" | "pfe";
+export type CategoryId = "web" | "app" | "3d" | "design" | "pfe";
 
 export const categories: { id: CategoryId | "all"; label: string }[] = [
   { id: "all", label: "Tout" },
   { id: "web", label: "Sites et systèmes" },
-  { id: "design", label: "Design et montage" },
+  { id: "app", label: "Applications" },
+  { id: "3d", label: "3D" },
+  { id: "design", label: "Design et vidéo" },
   { id: "pfe", label: "Rapports PFE" },
 ];
 
-/** The three offers, as written on the Instagram bio. Shown in the hero; each one filters the picker. */
-export const offers: { emoji: string; label: string; category: CategoryId }[] = [
-  { emoji: "💻", label: "Sites web & systèmes sur mesure", category: "web" },
-  { emoji: "🎨", label: "Logos · Présentations · Montage", category: "design" },
-  { emoji: "🎓", label: "Rapports PFE & mise en page", category: "pfe" },
+/** Shortcuts in the vertical rail of the hero (computers only). Each one opens the picker on that category. */
+export const rail: { id: CategoryId; label: string }[] = [
+  { id: "web", label: "Sites" },
+  { id: "app", label: "Apps" },
+  { id: "3d", label: "3D" },
+  { id: "design", label: "Design" },
+  { id: "pfe", label: "PFE" },
 ];
 
 export type Service = {
@@ -33,13 +37,11 @@ export type Service = {
   name: string;
   blurb: string;
   includes: string[];
-  /** Price in DA */
-  price: number;
+  /** Price in DA, or null = "Sur devis" (quote on WhatsApp) */
+  price: number | null;
   /** true = "à partir de" (starting price) */
   from?: boolean;
   delay: string;
-  /** Tile width: "lg" = half a row, "md" = a third of a row */
-  size: "lg" | "md";
 };
 
 export const services: Service[] = [
@@ -52,7 +54,6 @@ export const services: Service[] = [
     includes: ["Design sur mesure, pensé pour le téléphone", "Boutons WhatsApp et appel direct", "Localisation Google Maps"],
     price: 25000,
     delay: "5 à 7 jours",
-    size: "lg",
   },
   {
     id: "multipages",
@@ -62,7 +63,6 @@ export const services: Service[] = [
     includes: ["Jusqu'à 6 pages", "Galerie photos", "Formulaire de contact"],
     price: 45000,
     delay: "10 à 15 jours",
-    size: "lg",
   },
   {
     id: "boutique",
@@ -73,7 +73,6 @@ export const services: Service[] = [
     price: 85000,
     from: true,
     delay: "3 à 4 semaines",
-    size: "lg",
   },
   {
     id: "systeme",
@@ -84,7 +83,35 @@ export const services: Service[] = [
     price: 120000,
     from: true,
     delay: "Selon le projet",
-    size: "lg",
+  },
+  // Applications mobiles
+  {
+    id: "mobile",
+    category: "app",
+    name: "Application mobile",
+    blurb: "Une application à votre nom, pour vos clients ou pour votre équipe.",
+    includes: ["Android et iPhone", "Comptes et notifications", "Reliée à votre site ou à votre système"],
+    price: null,
+    delay: "Selon le projet",
+  },
+  // Visuels 3D pour architectes et promoteurs
+  {
+    id: "rendu3d",
+    category: "3d",
+    name: "Rendu 3D d'architecture",
+    blurb: "Votre plan devient une image du bâtiment terminé, à montrer à vos clients avant le chantier.",
+    includes: ["À partir de vos plans AutoCAD (DXF ou DWG)", "Vues de jour et de nuit", "Images en haute définition"],
+    price: null,
+    delay: "Selon le projet",
+  },
+  {
+    id: "visite3d",
+    category: "3d",
+    name: "Maquette 3D interactive",
+    blurb: "Un modèle que vos clients tournent et explorent depuis leur téléphone, avec un simple lien.",
+    includes: ["S'ouvre dans le navigateur", "Rotation et zoom au doigt", "Lien à partager sur WhatsApp"],
+    price: null,
+    delay: "Selon le projet",
   },
   // Logos · Présentations · Montage
   {
@@ -95,7 +122,6 @@ export const services: Service[] = [
     includes: ["3 propositions de logo", "Palette et typographies", "Fichiers pour l'impression"],
     price: 10000,
     delay: "3 à 5 jours",
-    size: "md",
   },
   {
     id: "presentation",
@@ -105,7 +131,6 @@ export const services: Service[] = [
     includes: ["Jusqu'à 15 diapositives", "Design et animations", "Fichiers PowerPoint et PDF"],
     price: 4000,
     delay: "2 à 3 jours",
-    size: "md",
   },
   {
     id: "montage",
@@ -115,7 +140,15 @@ export const services: Service[] = [
     includes: ["Jusqu'à 1 minute", "Sous-titres et textes", "Format vertical ou horizontal"],
     price: 5000,
     delay: "2 à 3 jours",
-    size: "md",
+  },
+  {
+    id: "pub",
+    category: "design",
+    name: "Vidéo publicitaire",
+    blurb: "Une publicité courte pour votre commerce ou votre produit, prête à être diffusée.",
+    includes: ["Idée et scénario", "Montage, textes et musique", "Formats Instagram, Facebook et TikTok"],
+    price: null,
+    delay: "Selon le projet",
   },
   // Rapports PFE & mise en page
   {
@@ -126,7 +159,6 @@ export const services: Service[] = [
     includes: ["Page de garde et sommaire automatique", "Figures, tableaux et pages numérotés", "Bibliographie et version PDF"],
     price: 6000,
     delay: "3 à 5 jours",
-    size: "lg",
   },
   {
     id: "soutenance",
@@ -136,7 +168,6 @@ export const services: Service[] = [
     includes: ["15 à 25 diapositives", "Schémas et graphiques refaits proprement", "Fichiers PowerPoint et PDF"],
     price: 5000,
     delay: "3 à 4 jours",
-    size: "lg",
   },
 ];
 
@@ -156,30 +187,32 @@ export const addons: Addon[] = [
 ];
 
 export const navLinks = [
+  { id: "top", label: "Accueil" },
   { id: "services", label: "Services" },
-  { id: "methode", label: "Comment ça marche" },
   { id: "exemples", label: "Exemples" },
+  { id: "visuels-3d", label: "Visuels 3D" },
+  { id: "methode", label: "Méthode" },
   { id: "faq", label: "Questions" },
 ];
 
 export const steps = [
-  { title: "Vous choisissez", text: "Sélectionnez un ou plusieurs services. Le total s'affiche en dinars." },
+  { title: "Vous choisissez", text: "Sélectionnez un ou plusieurs services. Le total s'affiche en dinars, ou « sur devis »." },
   { title: "Vous laissez vos coordonnées", text: "Nom et numéro de téléphone : le formulaire prépare votre message WhatsApp." },
   { title: "On en parle sur WhatsApp", text: "On précise le contenu, les délais et le prix final avant de commencer." },
   { title: "Votre projet est livré", text: "Site mis en ligne ou fichiers remis. Paiement par BaridiMob, selon les étapes convenues." },
 ];
 
-/** Live demo sites. Check the labels match each site. */
+/** Live demo sites. The first one is shown large. Screenshots are in public/demos (1280 x 800). */
 export const demos = [
-  { name: "Dar Yemma", label: "Restaurant", url: "https://dar-yemma.vercel.app" },
-  { name: "Cabinet Ibtissama", label: "Cabinet dentaire", url: "https://cabinet-ibtissama.vercel.app" },
-  { name: "Nour Beauty", label: "Institut de beauté", url: "https://nourbeauty.vercel.app" },
-  { name: "Atlas Iron", label: "Salle de sport", url: "https://atlas-iron.vercel.app" },
-  { name: "Barber 16", label: "Barbier", url: "https://barber-16.vercel.app" },
-  { name: "Cirta Motors", label: "Automobile", url: "https://cirta-motors.vercel.app" },
-  { name: "Palais El Andalous", label: "Salle des fêtes", url: "https://palais-el-andalous.vercel.app" },
-  { name: "Bayt Immobilier", label: "Agence immobilière", url: "https://bayt-immobilier.vercel.app" },
-  { name: "Safa Voyages", label: "Agence de voyages", url: "https://safa-voyages.vercel.app" },
+  { name: "Dar Yemma", label: "Restaurant", url: "https://dar-yemma.vercel.app", image: "/demos/dar-yemma.webp" },
+  { name: "Cabinet Ibtissama", label: "Cabinet dentaire", url: "https://cabinet-ibtissama.vercel.app", image: "/demos/cabinet-ibtissama.webp" },
+  { name: "Nour Beauty", label: "Institut de beauté", url: "https://nourbeauty.vercel.app", image: "/demos/nour-beauty.webp" },
+  { name: "Atlas Iron", label: "Salle de sport", url: "https://atlas-iron.vercel.app", image: "/demos/atlas-iron.webp" },
+  { name: "Barber 16", label: "Barbier", url: "https://barber-16.vercel.app", image: "/demos/barber-16.webp" },
+  { name: "Cirta Motors", label: "Automobile", url: "https://cirta-motors.vercel.app", image: "/demos/cirta-motors.webp" },
+  { name: "Palais El Andalous", label: "Salle des fêtes", url: "https://palais-el-andalous.vercel.app", image: "/demos/palais-el-andalous.webp" },
+  { name: "Bayt Immobilier", label: "Agence immobilière", url: "https://bayt-immobilier.vercel.app", image: "/demos/bayt-immobilier.webp" },
+  { name: "Safa Voyages", label: "Agence de voyages", url: "https://safa-voyages.vercel.app", image: "/demos/safa-voyages.webp" },
 ];
 
 export const faq = [
@@ -198,6 +231,10 @@ export const faq = [
   {
     q: "Pour un rapport PFE, qu'est-ce que je dois envoyer ?",
     a: "Votre rapport au format Word et le guide de mise en forme de votre université s'il existe. Vous recevez un fichier Word propre et un PDF prêt à imprimer.",
+  },
+  {
+    q: "Pour un visuel 3D, qu'est-ce que je dois envoyer ?",
+    a: "Votre plan AutoCAD, de préférence au format DXF, et les hauteurs si elles n'y figurent pas. Les images servent à présenter le projet, elles ne remplacent pas les plans d'exécution.",
   },
   {
     q: "Mon site sera-t-il adapté au téléphone ?",

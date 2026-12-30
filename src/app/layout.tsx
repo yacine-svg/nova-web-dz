@@ -1,26 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
-import Background from "@/components/Background";
-import LiquidFilters from "@/components/LiquidFilters";
+import localFont from "next/font/local";
 import SmoothScroll from "@/components/SmoothScroll";
 import { themeBootScript } from "@/lib/themeBoot";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-  variable: "--font-bricolage",
-  display: "swap",
-});
+const marcellus = localFont({ src: "../fonts/marcellus.woff2", weight: "400", variable: "--font-marcellus", display: "swap" });
+const figtree = localFont({ src: "../fonts/figtree.woff2", weight: "300 900", variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nova-web-dz.vercel.app"),
-  title: "Nova Web Dz | Sites web, design et rapports PFE en Algérie",
+  title: "Nova Web Dz | Sites web, applications, vidéos et visuels 3D en Algérie",
   description:
-    "Sites web et systèmes sur mesure, logos, présentations, montage vidéo et mise en page de rapports PFE. Prix en DA, demande sur WhatsApp. Nova Web Dz, Algérie.",
+    "Sites web, applications mobiles, vidéos publicitaires, visuels 3D pour architectes, logos et rapports PFE. Prix en DA, demande sur WhatsApp. Nova Web Dz, Algérie.",
   openGraph: {
     title: "Nova Web Dz",
-    description: "Sites web & systèmes sur mesure, logos, présentations, montage, rapports PFE. Prix en DA, demande sur WhatsApp.",
+    description: "Sites web, applications, vidéos, visuels 3D, logos et rapports PFE. Prix en DA, demande sur WhatsApp.",
     locale: "fr_DZ",
     type: "website",
   },
@@ -28,8 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9edf2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0e14" },
+    { media: "(prefers-color-scheme: light)", color: "#d8cec2" },
+    { media: "(prefers-color-scheme: dark)", color: "#14161f" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -37,13 +31,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={bricolage.variable} suppressHydrationWarning>
+    <html lang="fr" className={`${marcellus.variable} ${figtree.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body>
-        <LiquidFilters />
-        <Background />
         <SmoothScroll />
         {children}
       </body>
