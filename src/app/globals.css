@@ -376,6 +376,9 @@ button.disc--soft:hover { color: var(--on-solid); background: var(--solid); }
 }
 @media (min-width: 1241px) and (max-height: 759px) { .rail { display: none; } .hero__copy { left: 48px; } }
 
+/* squarish windows crop the sides of the scene: keep the sky, not the trees, behind the text */
+@media (min-width: 1025px) and (max-aspect-ratio: 3 / 2) { .hero__img { object-position: 18% 60%; } }
+
 /* tablets and phones: text on the sky, villa below, cards after the scene */
 @media (max-width: 1024px) {
   .hero__frame { height: auto; min-height: min(880px, 92svh); max-height: none; }
