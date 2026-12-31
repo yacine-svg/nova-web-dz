@@ -5,6 +5,7 @@
 
 export const site = {
   name: "Nova Web Dz",
+  url: "https://nova-web-dz.vercel.app",
   /** International format, digits only. Set NEXT_PUBLIC_WHATSAPP_NUMBER on Vercel, or replace the fallback. */
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "213561913869",
   instagramUrl: "https://www.instagram.com/nova_webdz",
@@ -215,6 +216,35 @@ export const demos = [
   { name: "Palais El Andalous", label: "Salle des fêtes", url: "https://palais-el-andalous.vercel.app", image: "/demos/palais-el-andalous.webp" },
   { name: "Bayt Immobilier", label: "Agence immobilière", url: "https://bayt-immobilier.vercel.app", image: "/demos/bayt-immobilier.webp" },
   { name: "Safa Voyages", label: "Agence de voyages", url: "https://safa-voyages.vercel.app", image: "/demos/safa-voyages.webp" },
+];
+
+/** Demo images of the 3D section (1600 x 1000, in public/visuels). `model` links to a model visitors can turn. */
+export const visuals: { image: string; title: string; text: string; alt: string; model?: string }[] = [
+  {
+    image: "/visuels/immeuble.webp",
+    title: "Résidence en angle de rue",
+    text: "Pour un promoteur : commerces, appartements et balcons",
+    alt: "Rendu 3D d'un immeuble blanc de six niveaux avec commerces en arcades, balcons plantés et volets en bois",
+  },
+  {
+    image: "/visuels/plan-f3.webp",
+    title: "Plan 3D d'un appartement F3",
+    text: "Pour vendre sur plan : chaque pièce meublée",
+    alt: "Vue de dessus en 3D d'un appartement F3 meublé avec séjour, cuisine, deux chambres, salle de bain et balcon",
+    model: "/maquette/appartement",
+  },
+  {
+    image: "/visuels/salon.webp",
+    title: "Salon, lumière de fin de journée",
+    text: "Pour un projet d'intérieur : matières, couleurs et mobilier",
+    alt: "Rendu 3D d'un salon avec portes-fenêtres en arc, canapé clair, fauteuil vert et tapis",
+  },
+  {
+    image: "/visuels/terrasse-nuit.webp",
+    title: "Terrasse de nuit",
+    text: "Pour montrer l'éclairage : la villa vue depuis la piscine",
+    alt: "Rendu 3D d'une villa éclairée la nuit, avec ses arcades qui se reflètent dans la piscine",
+  },
 ];
 
 export const faq = [

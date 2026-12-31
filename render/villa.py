@@ -40,7 +40,7 @@ def glass():
     m=bpy.data.materials.new('glass'); m.use_nodes=True; n=m.node_tree.nodes; n.clear(); l=m.node_tree.links
     t=n.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.93,.95,.94,1); g=n.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.02
     f=n.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.45; x=n.new('ShaderNodeMixShader'); o=n.new('ShaderNodeOutputMaterial')
-    l.new(f.outputs[0],x.inputs[0]); l.new(t.outputs[0],x.inputs[1]); l.new(g.outputs[0],x.inputs[2]); l.new(x.outputs[0],o.inputs[0]); return m
+    ge=n.new('ShaderNodeNewGeometry'); k=n.new('ShaderNodeMath'); k.operation='SUBTRACT'; k.inputs[0].default_value=1; l.new(ge.outputs['Backfacing'],k.inputs[1]); q=n.new('ShaderNodeMath'); q.operation='MULTIPLY'; l.new(f.outputs[0],q.inputs[0]); l.new(k.outputs[0],q.inputs[1]); l.new(q.outputs[0],x.inputs[0]); l.new(t.outputs[0],x.inputs[1]); l.new(g.outputs[0],x.inputs[2]); l.new(x.outputs[0],o.inputs[0]); return m
 
 plaster=mat('plaster',(.80,.73,.64),.85,bump=.25,bscale=6,var=.05)
 stone=mat('stone',(.42,.35,.28),.9,bump=.9,bscale=3.5,var=.35)

@@ -42,6 +42,19 @@ Deploy as usual: push to GitHub, import the repo on Vercel.
 `render/villa_clay.py` renders the white model. Run with `pip install bpy`, then
 `python3 villa.py dusk 2240 36 dusk.png`. Light mode shows the sunset, dark mode shows the night.
 
+**3D models to turn** (`/maquette`, `/maquette/appartement`): settings in `src/config/models.ts`, viewer in
+`src/lib/modelScene.ts`. Export with `python3 render/villa_glb.py villa.glb` or
+`python3 render/exemples.py plan 640 1 appartement.glb`, then compress:
+`npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --simplify false --flatten false --instance false --palette false`
+and put the file in `public/maquette`.
+
+**Gallery images**: `visuals` in `site.ts`, files in `public/visuels`. The demo scenes are in `render/exemples.py`.
+
+**Links for stories and ads**: `/?service=rendu3d` opens the site with that service already chosen, several with
+`/?service=logo,montage`, a whole category with `/?categorie=3d`. The ids are in `site.ts`.
+
+**Price range**: set `price` and `priceMax`. The total shows the lowest and highest amounts.
+
 **Service without a price**: set `price: null` in `site.ts`. The site shows "Sur devis", leaves it out of the total
 and writes "sur devis" in the WhatsApp message.
 

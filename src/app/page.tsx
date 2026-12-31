@@ -10,9 +10,12 @@ import Footer from "@/components/Footer";
 import OrderSheet from "@/components/OrderSheet";
 import ScrollFX from "@/components/ScrollFX";
 
+import { structuredData } from "@/lib/structuredData";
+
 export default function Home() {
   return (
     <SelectionProvider>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }} />
       <Navbar />
       <main>
         <Hero />

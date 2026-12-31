@@ -412,7 +412,7 @@ button.disc--soft:hover { color: var(--on-solid); background: var(--solid); }
 .section__head { display: flex; flex-direction: column; gap: 16px; margin-bottom: clamp(28px, 3.4vw, 48px); }
 .section__title { font-family: var(--display); font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: 1.06; letter-spacing: -0.01em; }
 .section__lead { max-width: 54ch; font-size: 1.125rem; color: var(--text-2); }
-.section__head .btn { align-self: flex-start; margin-top: 20px; }
+.section__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 @media (min-width: 900px) {
   .section__head--split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px 64px; align-items: end; }
 }
@@ -559,6 +559,69 @@ button.disc--soft:hover { color: var(--on-solid); background: var(--solid); }
 .compare__tag--l { left: 20px; }
 .compare__tag--r { right: 20px; }
 @media (max-width: 760px) { .compare { aspect-ratio: 4 / 5; } .compare img { object-position: 82% 40%; } .compare__tag { bottom: 14px; } .compare__tag--l { left: 14px; } .compare__tag--r { right: 14px; } }
+
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px) 20px; margin-top: 20px; }
+.gallery__open { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-panel); background: var(--panel); cursor: zoom-in; }
+.gallery__open img { object-fit: cover; }
+.gallery__text { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 46px; padding: 14px 8px 0; }
+@media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
+
+.lightbox { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: clamp(8px, 2vw, 28px); border: 0; background: transparent; color: #f6efe6; }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(14, 12, 11, 0.9); }
+.lightbox__in { display: flex; flex-direction: column; gap: 14px; max-width: min(100%, calc((100dvh - 130px) * 1.6)); }
+.lightbox img { width: 100%; height: auto; border-radius: var(--r-card); }
+.lightbox__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 500; }
+.lightbox :focus-visible { outline-color: #f2b679; }
+
+/* ============================================================
+   /maquette: the villa as a model to turn
+   ============================================================ */
+.maquette { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--sky) 0%, var(--bg) 100%); }
+.maquette__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; touch-action: none; transition: opacity 0.5s ease; }
+.maquette__canvas.is-ready { opacity: 1; }
+.maquette__canvas:active { cursor: grabbing; }
+.maquette__wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; padding: 24px; text-align: center; }
+.maquette__wait p { max-width: 44ch; font-weight: 500; font-variant-numeric: tabular-nums; }
+.maquette__poster { position: relative; overflow: hidden; width: min(82vw, 520px); aspect-ratio: 16 / 10; border-radius: var(--r-panel); }
+.maquette__poster img { object-fit: cover; }
+.maquette__top { position: absolute; inset: calc(var(--edge) + env(safe-area-inset-top)) var(--edge) auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+.maquette__top > *, .maquette__bar, .maquette__models { pointer-events: auto; }
+.maquette__brand { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px 0 14px; border-radius: 999px; font-weight: 600; }
+.maquette__actions { display: flex; gap: 8px; }
+.maquette__short { display: none; }
+.maquette__bottom { position: absolute; inset: auto var(--edge) calc(var(--edge) + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; pointer-events: none; }
+.maquette__intro { padding: 16px 24px 18px; border-radius: var(--r-panel); }
+.maquette__intro h1 { font-family: var(--display); font-size: clamp(1.5rem, 2.4vw, 2.125rem); line-height: 1.1; }
+.maquette__intro p { margin-top: 4px; color: var(--text-2); }
+.maquette__models { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.maquette__models a { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 500; box-shadow: inset 0 0 0 1.5px var(--control-line); }
+.maquette__models a:hover { background: var(--line); }
+.maquette__models a[aria-current] { color: var(--on-solid); background: var(--solid); box-shadow: none; }
+.maquette__bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 6px; border-radius: 32px; }
+.tool { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; border-radius: 999px; font-weight: 500; white-space: nowrap; transition: background-color var(--t) var(--ease), color var(--t) var(--ease); }
+.tool--text { padding: 0 18px; }
+.tool:hover { background: var(--line); }
+.tool[aria-pressed="true"] { color: var(--on-solid); background: var(--solid); }
+@media (max-width: 760px) {
+  .maquette__canvas { height: calc(100% - 180px); }
+  .maquette__models { justify-content: center; }
+  .maquette__bottom { flex-direction: column; align-items: stretch; gap: 10px; }
+  .maquette__intro { padding: 0; text-align: center; }
+  .maquette__intro > .glass__fx { display: none; }
+  .maquette__intro p { font-size: 1rem; }
+}
+@media (max-width: 520px) {
+  .maquette__brand { padding: 0 12px; }
+  .maquette__brand span:not(.glass__fx) { display: none; }
+  .maquette__long { display: none; }
+  .maquette__short { display: inline; }
+  .maquette__bar { flex-wrap: nowrap; justify-content: space-between; }
+  .tool { min-width: 44px; }
+  .tool--text { padding: 0 10px; font-size: 0.96875rem; }
+  .tool__label { display: none; }
+}
+@media (max-height: 520px) { .maquette__intro { display: none; } .maquette__bottom { align-items: center; justify-content: center; } }
 
 /* ============================================================
    Steps (a real sequence, so numbered)

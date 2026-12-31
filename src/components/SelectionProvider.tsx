@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { computeTotals, type Totals } from "@/lib/pricing";
-import type { CategoryId } from "@/config/site";
+import { addons, categories, services, type CategoryId } from "@/config/site";
+import { scrollToId } from "@/lib/scroll";
 
 export type Filter = CategoryId | "all";
 
@@ -20,6 +21,10 @@ type SelectionContextValue = {
   setFilter: (f: Filter) => void;
 };
 
+const STORE = "nova-selection";
+const known = (ids: unknown, list: { id: string }[]): string[] =>
+  Array.isArray(ids) ? list.filter((x) => ids.includes(x.id)).map((x) => x.id) : [];
+
 const SelectionContext = createContext<SelectionContextValue | null>(null);
 
 export function SelectionProvider({ children }: { children: ReactNode }) {
@@ -27,6 +32,45 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
+
+  const restored = useRef(false);
+
+  // Coming back: the last selection is still there.
+  // Coming from a link such as /?service=logo,montage or /?categorie=3d: that choice is made and the page opens on it.
+  useEffect(() => {
+    let saved: { services?: unknown; addons?: unknown } = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(STORE) || "{}") || {};
+    } catch {
+      /* private mode or damaged data: start empty */
+    }
+    const params = new URLSearchParams(window.location.search);
+    const linked = known(params.get("service")?.split(","), services);
+    const category = categories.find((c) => c.id === params.get("categorie"))?.id;
+    const before = known(saved.services, services);
+    const chosen = services.filter((s) => before.includes(s.id) || linked.includes(s.id)).map((s) => s.id);
+    if (chosen.length) setSelected(chosen);
+    setAddonIds(known(saved.addons, addons));
+    restored.current = true;
+
+    if (!linked.length && !category) return;
+    setFilter(category ?? services.find((s) => s.id === linked[0])?.category ?? "all");
+    params.delete("service");
+    params.delete("categorie");
+    const rest = params.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`);
+    const t = window.setTimeout(() => scrollToId("services"), 300);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ services: selected, addons: addonIds }));
+    } catch {
+      /* private mode: the choice just isn't remembered */
+    }
+  }, [selected, addonIds]);
 
   const toggleService = useCallback((id: string) => {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import SmoothScroll from "@/components/SmoothScroll";
+import { site } from "@/config/site";
 import { themeBootScript } from "@/lib/themeBoot";
 import "./globals.css";
 
@@ -8,7 +9,8 @@ const marcellus = localFont({ src: "../fonts/marcellus.woff2", weight: "400", va
 const figtree = localFont({ src: "../fonts/figtree.woff2", weight: "300 900", variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nova-web-dz.vercel.app"),
+  metadataBase: new URL(site.url),
+  alternates: { canonical: "/" },
   title: "Nova Web Dz | Sites web, applications, vidéos et visuels 3D en Algérie",
   description:
     "Sites web, applications mobiles, vidéos publicitaires, visuels 3D pour architectes, logos et rapports PFE. Prix en DA, demande sur WhatsApp. Nova Web Dz, Algérie.",
