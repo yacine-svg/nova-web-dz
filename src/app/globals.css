@@ -617,7 +617,7 @@ button.disc--soft:hover { color: var(--on-solid); background: var(--solid); }
 .recap__list { display: flex; flex-direction: column; gap: 6px; }
 .recap__list li { display: flex; justify-content: space-between; gap: 16px; line-height: 1.35; }
 .recap__addon { color: var(--text-2); }
-.recap__total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-2); }
+.recap__total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-2); }
 .recap__total strong { font-size: 1.5rem; font-weight: 600; color: var(--text); }
 .form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }

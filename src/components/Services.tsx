@@ -111,7 +111,7 @@ export default function Services() {
                   <span className="tile__foot">
                     <span className="tile__price">
                       {s.from && <small>à partir de</small>}
-                      <span className="num">{s.price === null ? "Sur devis" : formatDA(s.price)}</span>
+                      <span className="num">{s.priceMax ? priceLabel(s) : s.price === null ? "Sur devis" : formatDA(s.price)}</span>
                     </span>
                     <span className="tile__delay">Délai&nbsp;: {s.delay}</span>
                   </span>
@@ -154,6 +154,9 @@ export default function Services() {
               <strong className="summary__total-value">
                 {totals.quoteOnly ? "Sur devis" : <AnimatedNumber value={totals.oneTime} />}
               </strong>
+              {totals.oneTimeMax > totals.oneTime && (
+                <span className="summary__monthly">jusqu&apos;à {formatDA(totals.oneTimeMax)}, selon le projet</span>
+              )}
               {totals.monthly > 0 && <span className="summary__monthly">puis {formatDA(totals.monthly)} / mois</span>}
             </div>
 

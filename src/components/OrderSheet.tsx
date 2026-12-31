@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import { site } from "@/config/site";
-import { formatDA, priceLabel, totalLabel } from "@/lib/pricing";
+import { formatDA, formatRange, priceLabel, totalLabel } from "@/lib/pricing";
 import { buildMessage, normalizePhone, whatsappLink } from "@/lib/whatsapp";
 import { getLenis, prefersReducedMotion } from "@/lib/scroll";
 import { useSelection } from "./SelectionProvider";
@@ -179,8 +179,8 @@ export default function OrderSheet() {
                   ))}
                 </ul>
                 <div className="recap__total">
-                  <span>{totalLabel(totals)}</span>
-                  <strong className="num">{totals.quoteOnly ? "Sur devis" : formatDA(totals.oneTime)}</strong>
+                  <span>{totals.oneTimeMax > totals.oneTime && !totals.hasQuote ? "Total estimé" : totalLabel(totals)}</span>
+                  <strong className="num">{totals.quoteOnly ? "Sur devis" : totals.oneTimeMax > totals.oneTime ? formatRange(totals.oneTime, totals.oneTimeMax) : formatDA(totals.oneTime)}</strong>
                 </div>
               </div>
 

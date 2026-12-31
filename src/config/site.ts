@@ -39,6 +39,8 @@ export type Service = {
   includes: string[];
   /** Price in DA, or null = "Sur devis" (quote on WhatsApp) */
   price: number | null;
+  /** Highest price in DA, for a range such as 40 000 à 80 000 DA */
+  priceMax?: number;
   /** true = "à partir de" (starting price) */
   from?: boolean;
   delay: string;
@@ -70,8 +72,8 @@ export const services: Service[] = [
     name: "Boutique en ligne",
     blurb: "Catalogue, panier et commandes avec paiement à la livraison, partout en Algérie.",
     includes: ["Catalogue et panier", "Commande avec paiement à la livraison", "Suivi des commandes"],
-    price: 85000,
-    from: true,
+    price: 40000,
+    priceMax: 80000,
     delay: "3 à 4 semaines",
   },
   {
@@ -80,8 +82,8 @@ export const services: Service[] = [
     name: "Système sur mesure",
     blurb: "Gestion de stock, réservations, espace clients ou élèves : un outil web fait pour votre activité.",
     includes: ["Comptes et connexion", "Espace administrateur", "Base de données"],
-    price: 120000,
-    from: true,
+    price: 60000,
+    priceMax: 100000,
     delay: "Selon le projet",
   },
   // Applications mobiles
@@ -118,8 +120,8 @@ export const services: Service[] = [
     id: "logo",
     category: "design",
     name: "Logo et identité",
-    blurb: "Un logo, vos couleurs et vos polices, prêts pour l'enseigne et Instagram.",
-    includes: ["3 propositions de logo", "Palette et typographies", "Fichiers pour l'impression"],
+    blurb: "Un logo, vos couleurs, vos polices et une adresse e-mail à votre nom, prêts pour l'enseigne et Instagram.",
+    includes: ["3 propositions de logo", "Palette et typographies", "Fichiers pour l'impression", "Nom de domaine (1 an)", "E-mail professionnel, par exemple contact@votremarque.com"],
     price: 10000,
     delay: "3 à 5 jours",
   },
@@ -129,7 +131,7 @@ export const services: Service[] = [
     name: "Présentation PowerPoint",
     blurb: "Des diapositives claires et à vos couleurs pour présenter un projet, une offre ou un cours.",
     includes: ["Jusqu'à 15 diapositives", "Design et animations", "Fichiers PowerPoint et PDF"],
-    price: 4000,
+    price: 2000,
     delay: "2 à 3 jours",
   },
   {

@@ -1,3 +1,4 @@
+import type { Service } from "@/config/site";
 import { formatDAPlain, type Totals } from "./pricing";
 
 /** Returns the number in local format (0551234567) or null if it isn't a valid Algerian number */
@@ -25,6 +26,12 @@ type Contact = {
   note?: string;
 };
 
+function plainPrice(s: Service): string {
+  if (s.price === null) return "sur devis";
+  if (s.priceMax) return `entre ${formatDAPlain(s.price)} et ${formatDAPlain(s.priceMax)}`;
+  return `${s.from ? "à partir de " : ""}${formatDAPlain(s.price)}`;
+}
+
 export function buildMessage(totals: Totals, contact: Contact): string {
   const lines: string[] = [];
   lines.push("Bonjour Nova Web Dz 👋");
@@ -32,7 +39,7 @@ export function buildMessage(totals: Totals, contact: Contact): string {
   lines.push("");
 
   for (const s of totals.items) {
-    lines.push(`• ${s.name} : ${s.price === null ? "sur devis" : `${s.from ? "à partir de " : ""}${formatDAPlain(s.price)}`}`);
+    lines.push(`• ${s.name} : ${plainPrice(s)}`);
   }
   if (totals.addonItems.length) {
     lines.push("");
@@ -46,7 +53,11 @@ export function buildMessage(totals: Totals, contact: Contact): string {
   if (totals.quoteOnly) lines.push("Prix : sur devis");
   else {
     lines.push(
-      `Total estimé : ${totals.hasFrom ? "à partir de " : ""}${formatDAPlain(totals.oneTime)}${totals.hasQuote ? " (hors services sur devis)" : ""}`,
+      `Total estimé : ${
+        totals.oneTimeMax > totals.oneTime
+          ? `entre ${formatDAPlain(totals.oneTime)} et ${formatDAPlain(totals.oneTimeMax)}`
+          : `${totals.hasFrom ? "à partir de " : ""}${formatDAPlain(totals.oneTime)}`
+      }${totals.hasQuote ? " (hors services sur devis)" : ""}`,
     );
   }
   if (totals.monthly > 0) lines.push(`Puis ${formatDAPlain(totals.monthly)} / mois`);
